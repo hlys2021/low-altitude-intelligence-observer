@@ -9,6 +9,7 @@ import { Request, Response } from 'express';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { LoggerService } from '../../modules/logger/logger.service';
 import { normalizeLocale } from '../utils/locale.utils';
+import { redactSensitiveText, redactUrlForLogs } from '../utils/log-redaction.util';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -68,19 +69,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
           : 'internal_error';
 
     const lang = this.resolveLang(host, request);
-    const rawMessage = this.extractRawMessage(rawResponse);
+    const rawMessage = redactSensitiveText(this.extractRawMessage(rawResponse));
     const message = this.translateMessage(rawMessage, lang);
+    const safeUrl = redactUrlForLogs(request.url);
 
     const errorResponse = {
       code: status,
       data: null,
       message,
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: safeUrl,
     };
 
-    const stack = exception instanceof Error ? exception.stack : undefined;
-    this.logger.error(`${request.method} ${request.url} - ${status}`, stack, 'ExceptionFilter');
+    const stack = exception instanceof Error && exception.stack ? redactSensitiveText(exception.stack) : undefined;
+    this.logger.error(`${request.method} ${safeUrl} - ${status}`, stack, 'ExceptionFilter');
 
     response.status(status).json(errorResponse);
   }

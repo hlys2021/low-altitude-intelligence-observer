@@ -4,9 +4,9 @@ S0 只建立运行手册目录和责任边界。可执行步骤将在对应阶�
 
 | 手册 | 形成阶段 | 当前状态 |
 |---|---|---|
-| staging 部署与启动 | S1 | NOT_STARTED |
-| 健康检查与故障定位 | S1 | NOT_STARTED |
-| 备份与恢复 | S1 初版，S7 实演 | NOT_STARTED |
+| staging 部署与启动 | S1 | LOCAL_VERIFIED，STAGING_PENDING |
+| 健康检查与故障定位 | S1 | LOCAL_VERIFIED，STAGING_PENDING |
+| 备份与恢复 | S1 初版，S7 实演 | LOCAL_RESTORE_VERIFIED，STAGING_PENDING |
 | 信源维护 | S2 | NOT_STARTED |
 | 刊期补偿与跳过 | S3 | NOT_STARTED |
 | 内容审核 | S5 | NOT_STARTED |

@@ -3,3 +3,5 @@
 !.env.example
 .agents/
 demo/
+backups/
+artifacts/gates/

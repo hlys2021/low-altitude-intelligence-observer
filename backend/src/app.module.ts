@@ -32,6 +32,8 @@ import { HealthService } from './common/health.service';
 import { VectorStoreModule } from './modules/vector-store/vector-store.module';
 
 import { JobCenterCoreModule } from './modules/job-center/job-center-core.module';
+import { InternalJobsController } from './modules/job-center/internal-jobs.controller';
+import { CrawlerIngestGuard } from './modules/feed-items/guards/crawler-ingest.guard';
 
 import { NotificationsModule } from './modules/notifications/notifications.module';
 
@@ -153,9 +155,9 @@ function buildMongoConnectionString(): string {
 
   ],
 
-  controllers: [HealthController],
+  controllers: [HealthController, InternalJobsController],
 
-  providers: [LoggerService, HealthService],
+  providers: [LoggerService, HealthService, CrawlerIngestGuard],
 
   exports: [LoggerService],
 

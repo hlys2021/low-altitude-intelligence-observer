@@ -35,7 +35,7 @@ export class UsersBootstrapService implements OnModuleInit {
         return;
       }
       password = '123456qian';
-      this.logger.warn(`开发环境未设置 ADMIN_PASSWORD，使用默认密码（请务必登录后修改）：${password}`);
+      this.logger.warn('开发环境未设置 ADMIN_PASSWORD，使用仅限本地的默认密码；日志不输出密码值');
     }
 
     try {

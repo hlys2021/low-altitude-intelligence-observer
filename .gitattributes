@@ -1,3 +1,8 @@
+# Cross-platform scripts and documentation
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.md text eol=lf
+
 # Audio files
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.mp3 filter=lfs diff=lfs merge=lfs -text

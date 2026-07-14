@@ -10,7 +10,6 @@ import { JobCenterCoreModule } from './job-center-core.module';
 import { JobHandlerService } from './job-handler.service';
 import { JobProcessorsService } from './job-processors.service';
 import { JobTickScheduler } from './job-tick.scheduler';
-import { InternalJobsController } from './internal-jobs.controller';
 
 @Module({
   imports: [
@@ -22,7 +21,6 @@ import { InternalJobsController } from './internal-jobs.controller';
     MonitorPipelineModule,
     NotificationsModule,
   ],
-  controllers: [InternalJobsController],
   providers: [JobHandlerService, JobProcessorsService, JobTickScheduler],
 })
 export class JobCenterWorkerModule {}

@@ -15,6 +15,65 @@ export class PlatformBootstrapError extends Error {
   }
 }
 
+const PRODUCTION_SECRET_RULES: ReadonlyArray<readonly [string, number]> = [
+  ['MONGO_INITDB_ROOT_PASSWORD', 20],
+  ['MONGODB_PASSWORD', 20],
+  ['JWT_SECRET', 32],
+  ['ADMIN_PASSWORD', 16],
+  ['CRAWLER_INGEST_SECRET', 24],
+  ['CRAWLER_SECRET', 24],
+  ['FEED_EMBEDDING_API_KEY', 8],
+  ['DEEPSEEK_API_KEY', 8],
+];
+
+const PRODUCTION_REQUIRED_KEYS = [
+  'MONGO_INITDB_ROOT_USERNAME',
+  'MONGODB_USERNAME',
+  'ADMIN_EMAIL',
+  ...PRODUCTION_SECRET_RULES.map(([key]) => key),
+] as const;
+
+const PLACEHOLDER_VALUE_RE = /(change[_-]?me|replace[_-]?with|your[_-]|placeholder)/i;
+
+export function validateProductionEnv(env: NodeJS.ProcessEnv): string[] {
+  if (env.NODE_ENV !== 'production') return [];
+
+  const errors: string[] = [];
+  for (const key of PRODUCTION_REQUIRED_KEYS) {
+    const value = env[key]?.trim() || '';
+    if (!value) errors.push(`${key}:missing`);
+    else if (PLACEHOLDER_VALUE_RE.test(value)) errors.push(`${key}:placeholder`);
+  }
+
+  for (const [key, minLength] of PRODUCTION_SECRET_RULES) {
+    const value = env[key]?.trim() || '';
+    if (value && value.length < minLength) errors.push(`${key}:min_length_${minLength}`);
+  }
+
+  const rootUser = env.MONGO_INITDB_ROOT_USERNAME?.trim();
+  const appUser = env.MONGODB_USERNAME?.trim();
+  if (rootUser && appUser && rootUser === appUser) errors.push('MONGODB_USERNAME:must_not_be_root');
+
+  const rootPassword = env.MONGO_INITDB_ROOT_PASSWORD?.trim();
+  const appPassword = env.MONGODB_PASSWORD?.trim();
+  if (rootPassword && appPassword && rootPassword === appPassword) {
+    errors.push('MONGODB_PASSWORD:must_differ_from_root');
+  }
+
+  const ingestSecret = env.CRAWLER_INGEST_SECRET?.trim();
+  const triggerSecret = env.CRAWLER_SECRET?.trim();
+  if (ingestSecret && triggerSecret && ingestSecret === triggerSecret) {
+    errors.push('CRAWLER_SECRET:must_differ_from_ingest');
+  }
+
+  const adminEmail = env.ADMIN_EMAIL?.trim() || '';
+  if (adminEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adminEmail)) {
+    errors.push('ADMIN_EMAIL:invalid');
+  }
+
+  return [...new Set(errors)].sort();
+}
+
 export function assertRequiredEnv(): void {
   const missing: string[] = [];
   for (const key of REQUIRED_ENV_KEYS) {
@@ -24,6 +83,13 @@ export function assertRequiredEnv(): void {
   if (missing.length) {
     throw new PlatformBootstrapError(
       `缺少必填环境变量：${missing.join(', ')}。请对照 backend/.env.example 配置。`,
+    );
+  }
+
+  const insecure = validateProductionEnv(process.env);
+  if (insecure.length) {
+    throw new PlatformBootstrapError(
+      `生产环境安全配置校验失败：${insecure.join(', ')}。拒绝使用空值、占位符、弱密钥或复用密钥启动。`,
     );
   }
 }
